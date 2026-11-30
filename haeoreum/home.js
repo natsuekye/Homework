@@ -61,7 +61,7 @@ const Home = (() => {
     const plan = h('section', { class: 'card' },
       h('div', { class: 'block-head' },
         h('h2', {}, '오늘 일정'),
-        h('button', { class: 'link', onclick: () => App.go('cal') }, '달력 보기'),
+        h('button', { class: 'link', onclick: () => App.go('cal') }, '달력 확인'),
       ),
       sch.length
         ? h('div', { class: 'plan-list' }, sch.map(s => scheduleRow(s)))
