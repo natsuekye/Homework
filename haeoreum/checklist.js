@@ -66,7 +66,7 @@ const Check = (() => {
               later[slot].includes(tid) ? h('span', { class: 'tag' }, '보류했던 일') : null),
             h('p', { class: 'tcard-title' }, t.title),
             t.days && t.days.length ? h('span', { class: 'tag day' }, daysLabel(t.days)) : null,
-            h('p', { class: 'tcard-hint' }, (t.steps || []).length ? `눌러서 방법 보기 · ${t.steps.length}단계` : '눌러서 뒤집기'),
+            h('p', { class: 'tcard-hint' }, (t.steps || []).length ? `눌러서 방법 확인 · ${t.steps.length}단계` : '눌러서 방법 확인'),
             h('div', { class: 'shake-done yes' },
               h('span', { class: 'shake-check', html: icon('check', 34) }), h('span', {}, '완료')),
             h('div', { class: 'shake-done no' },
@@ -98,7 +98,7 @@ const Check = (() => {
         h('span', { class: 'sg-arrow', html: icon(fwdDone ? 'up' : 'down', 18) })),
     );
     const undo = history.length
-      ? h('button', { class: 'link undo', onclick: undoLast }, '방금 것 되돌리기')
+      ? h('button', { class: 'link undo', onclick: undoLast }, '이전 할 일 되돌리기')
       : null;
     return h('div', { class: 'deck-wrap' }, deck, sensor || guide, undo);
   }
@@ -175,7 +175,7 @@ const Check = (() => {
     return h('div', { class: 'drow' },
       m ? avatar(m, 26) : h('span', { class: 'drow-dot' }),
       h('span', { class: 'drow-title' }, t.title),
-      h('span', { class: 'drow-by' }, c ? (m ? `${m.name} ${hm(c.at)}` : hm(c.at)) : '안 함'),
+      h('span', { class: 'drow-by' }, tm(c ? (m ? `${m.name} ${hm(c.at)}` : hm(c.at)) : '안 함')),
     );
   }
 
@@ -204,11 +204,11 @@ const Check = (() => {
         h('div', { class: 'lrow-main', role: 'button', tabindex: '0', onclick: toggle,
           onkeydown: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } } },
           h('span', { class: 'lrow-title' }, t.title),
-          sub ? h('span', { class: 'lrow-by' }, sub) : null),
+          sub ? h('span', { class: 'lrow-by' }, tm(sub)) : null),
         h('button', { class: 'icon-mini', 'aria-label': t.title + ' 고치기', html: icon('pencil', 17),
           onclick: () => { editing = t.id; render(); focusForm(); } }),
-        h('button', { class: 'icon-mini del', 'aria-label': t.title + ' 지우기', html: icon('x', 17),
-          onclick: () => { Store.removeTask(slot, t.id); toast('할 일을 지웠어요'); } }),
+        h('button', { class: 'icon-mini del', 'aria-label': t.title + ' 삭제', html: icon('x', 17),
+          onclick: () => { Store.removeTask(slot, t.id); toast('할 일을 삭제했어요'); } }),
       );
       bindDrag(row, list);
       list.append(row);

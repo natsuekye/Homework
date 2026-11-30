@@ -218,8 +218,8 @@ const Cam = (() => {
       return showResult(m, `${m.name}님, 퇴근할까요?`, `출근 ${hm(a.in)}`, [
         ['아니요', 'ghost', close],
         ['퇴근하기', 'primary', () => {
-          Store.checkout(mid, Date.now());
-          showResult(m, '오늘도 수고했어요!', `퇴근 ${hm(Date.now())}`, [['확인', 'primary', close]]);
+          const out = Store.checkout(mid, Date.now());
+          showResult(m, '오늘도 수고했어요!', `퇴근 ${hm(out)}`, [['확인', 'primary', close]]);
         }],
       ]);
     }
@@ -227,16 +227,34 @@ const Cam = (() => {
       stopRecording(true);
       return showResult(m, '오늘은 이미 퇴근했어요', `퇴근 ${hm(a.out)}`, [
         ['닫기', 'ghost', close],
-        ['다시 출근하기', 'primary', () => { checkIn(m, null); }],
+        ['다시 출근하기', 'primary', () => { if (!checkinStop(m, Date.now())) checkIn(m, null); }],
       ]);
     }
+    if (checkinStop(m, now)) return;
     checkIn(m, finishClip());
   }
 
+  function checkinStop(m, now) {
+    const block = Store.checkinBlock(m.id, now);
+    if (!block) return false;
+    stopRecording(true);
+    if (block.reason === 'none') {
+      showResult(m, `${m.name}님, 오늘은 근무 일정이 없어요`, '달력에 오늘 일정을 먼저 등록해 주세요', [
+        ['달력 열기', 'ghost', () => { close(); App.go('cal'); }],
+        ['확인', 'primary', close],
+      ]);
+      return true;
+    }
+    const [h, mm] = block.start.split(':').map(Number);
+    const open = new Date(now); open.setHours(h, mm - CONFIG.SNAP_MIN, 0, 0);
+    showResult(m, `${m.name}님, 아직 출근 전이에요`, `출근 ${block.start} · ${hm(open.getTime())}부터 등록할 수 있어요`,
+      [['확인', 'primary', close]]);
+    return true;
+  }
+
   function checkIn(m, clipP) {
-    const ts = Date.now();
     const prev = Store.attendance()[m.id] || null;
-    Store.checkin(m.id, ts);
+    const ts = Store.checkin(m.id, Date.now());
     const token = { cancelled: false };
     const note = h('p', { class: 'result-note' }, clipP ? '인사 영상 저장 중…' : '');
     showResult(m, `${m.name}님, 안녕하세요!`, `출근 ${hm(ts)}`, [
@@ -270,7 +288,7 @@ const Cam = (() => {
     result.replaceChildren(h('div', { class: 'result-card' },
       h('div', { class: 'result-ava' }, avatar(m, 92)),
       h('p', { class: 'result-title' }, title),
-      h('p', { class: 'result-sub' }, sub),
+      h('p', { class: 'result-sub' }, tm(sub)),
       extra || null,
       h('div', { class: 'result-btns' },
         buttons.map(([label, kind, fn]) => h('button', { class: 'btn ' + kind, onclick: fn }, label))),

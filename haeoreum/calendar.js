@@ -15,7 +15,7 @@ const Cal = (() => {
     render();
   }
 
-  const visible = list => filter ? list.filter(s => s.member === filter) : list;
+  const visible = list => filter ? list.filter(s => s.member === filter || s.kind === 'etc') : list;
 
   function render() {
     const y = month.getFullYear(), mo = month.getMonth();
@@ -30,7 +30,9 @@ const Cal = (() => {
       const ds = ymd(new Date(y, mo, d));
       const list = visible(Store.schedulesOn(ds));
       const wd = (month.getDay() + d - 1) % 7;
-      const dots = list.slice(0, 8).map(s => {
+      const order = s => s.kind === 'etc' ? -1 : MEMBERS.findIndex(m => m.id === s.member);
+      const dots = list.slice().sort((x, y) => order(x) - order(y)).slice(0, 8).map(s => {
+        if (s.kind === 'etc') return h('i', { class: 'dot-star', html: starSvg(8) });
         const m = memberById(s.member);
         return h('i', { class: 'dot k-' + s.kind, style: `--c:${m.dot}` });
       });
@@ -89,6 +91,7 @@ const Cal = (() => {
     const v = s ? { ...s } : {
       member: me, kind: 'work', date: selected, start: '10:00', end: '13:00', weekly: false, memo: '',
     };
+    if (!memberById(v.member)) v.member = Store.me() || MEMBERS[0].id;
 
     const who = h('div', { class: 'who-row' });
     const drawWho = () => who.replaceChildren(...MEMBERS.map(m => h('button', {
@@ -99,19 +102,24 @@ const Cal = (() => {
 
     const kindSeg = h('div', { class: 'seg small' });
     const timeRow = h('div', { class: 'row2' });
+    const whoLabel = h('p', { class: 'field-label' }, '누구');
+    const memo = h('input', { id: 'schMemo', class: 'input', maxlength: '40', value: v.memo || '' });
     const drawKind = () => {
       kindSeg.replaceChildren(...Object.entries(KIND).map(([k, label]) => h('button', {
         class: v.kind === k ? 'on' : '',
         onclick: () => { v.kind = k; drawKind(); },
       }, label)));
       timeRow.hidden = v.kind === 'off';
+      const etc = v.kind === 'etc';
+      who.hidden = whoLabel.hidden = etc;
+      memo.placeholder = etc ? '일정 이름 (예: 도서 구입 회의)' : '메모 (선택)';
       drawLunch();
     };
     const lunchNote = h('p', { class: 'sheet-note' });
     let start = null, end = null;
     function drawLunch() {
       const on = start && v.kind !== 'off' && spansLunch(start.value, end.value);
-      lunchNote.textContent = on ? `점심시간(${LUNCH[0]}–${LUNCH[1]})을 빼고 ${workTimeLabel(start.value, end.value)}로 보여요` : '';
+      lunchNote.replaceChildren(on ? tm(`점심시간(${LUNCH[0]}–${LUNCH[1]})을 빼고 ${workTimeLabel(start.value, end.value)}로 보여요`) : '');
       lunchNote.hidden = !on;
     }
     drawKind();
@@ -123,15 +131,19 @@ const Cal = (() => {
     timeRow.append(h('label', { class: 'field' }, h('span', {}, '시작'), start),
                    h('label', { class: 'field' }, h('span', {}, '끝'), end));
     const weekly = h('input', { id: 'schWeekly', type: 'checkbox', checked: !!v.weekly });
-    const memo = h('input', { id: 'schMemo', class: 'input', placeholder: '메모 (선택)', maxlength: '40', value: v.memo || '' });
     const err = h('p', { class: 'err' });
 
     const save = h('button', { class: 'btn primary', onclick: () => {
       const data = {
-        member: v.member, kind: v.kind, date: date.value || selected,
+        member: v.kind === 'etc' ? null : v.member, kind: v.kind, date: date.value || selected,
         start: v.kind === 'off' ? '' : start.value, end: v.kind === 'off' ? '' : end.value,
         weekly: weekly.checked, memo: memo.value.trim(),
       };
+      if (data.kind === 'etc' && !data.memo) {
+        err.textContent = '일정 이름을 적어 주세요';
+        memo.focus();
+        return;
+      }
       if (data.kind !== 'off' && !(data.start < data.end)) {
         err.textContent = '끝나는 시간이 시작보다 늦어야 해요';
         return;
@@ -146,12 +158,12 @@ const Cal = (() => {
     const del = isNew ? null : h('button', { class: 'btn danger-ghost', onclick: () => {
       Store.removeSchedule(s.id);
       Sheet.close();
-      toast('일정을 지웠어요');
-    } }, '일정 지우기');
+      toast('일정을 삭제했어요');
+    } }, '일정 삭제');
 
     Sheet.open('일정', h('div', { class: 'stack form' },
-      h('p', { class: 'field-label' }, '누구'), who,
       h('p', { class: 'field-label' }, '종류'), kindSeg,
+      whoLabel, who,
       h('label', { class: 'field' }, h('span', {}, '날짜'), date),
       timeRow, lunchNote,
       h('label', { class: 'switch' }, weekly, h('span', { class: 'switch-ui' }), h('span', {}, '매주 같은 요일에 반복')),

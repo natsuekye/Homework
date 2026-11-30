@@ -28,28 +28,26 @@ const App = (() => {
 
   function meSheet() {
     const me = memberById(Store.me());
-    const reset = h('div', { class: 'reset-box' });
-    const drawReset = ask => reset.replaceChildren(ask
+    const reset = me ? h('div', { class: 'reset-box' }) : null;
+    const drawReset = ask => reset && reset.replaceChildren(ask
       ? h('div', { class: 'row2' },
           h('button', { class: 'btn ghost', onclick: () => drawReset(false) }, '취소'),
           h('button', { class: 'btn danger', onclick: () => {
-            Store.reset();
+            Store.resetMember(me.id);
             Sheet.close();
-            toast('처음 상태로 돌렸어요');
-          } }, '지우기'))
-      : h('button', { class: 'btn danger-ghost', onclick: () => drawReset(true) }, '기록 모두 지우기'));
+            toast(`${me.name}의 기록을 삭제했어요`);
+          } }, '삭제'))
+      : h('button', { class: 'btn danger-ghost', onclick: () => drawReset(true) }, '내 기록 모두 삭제'));
     drawReset(false);
 
     Sheet.open('', h('div', { class: 'stack' },
       h('div', { class: 'me-card' },
-        me ? avatar(me, 64) : h('button', { class: 'me-empty big', 'aria-label': '나 고르기',
-          onclick: () => pickMember('', null, id => { Store.setMe(id); toast(`${memberById(id).name}(으)로 정했어요`); }) }, '?'),
+        me ? avatar(me, 64) : h('span', { class: 'me-empty big', 'aria-hidden': 'true' }, '?'),
         h('div', { class: 'profile-main' },
           h('p', { class: 'profile-name' }, me ? me.name : '아직 몰라요'),
-          h('p', { class: 'sheet-note' }, me ? '손 인사로 출근하면 그 사람으로 바뀌어요.' : '손 인사로 출근하거나 물음표를 눌러 골라 주세요.')),
+          h('p', { class: 'sheet-note' }, me ? '손 인사로 출근하면 해당하는 사람으로 바뀌어요' : '손 인사로 출근하면 해당하는 사람으로 정해져요')),
         me ? editProfileBtn(me.id) : null,
       ),
-      h('p', { class: 'sheet-note' }, '프로토타입이라 기록은 이 휴대폰 브라우저에만 저장돼요. 인사 영상은 그날 자정이 지나면 사라져요.'),
       reset,
     ));
   }

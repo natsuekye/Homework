@@ -57,7 +57,7 @@ const Story = (() => {
       avatar(m, 34),
       h('div', {},
         h('p', { class: 'story-name' }, m.name),
-        h('p', { class: 'story-time' }, a.out ? `출근 ${hm(a.in)} · 퇴근 ${hm(a.out)}` : `출근 ${hm(a.in)}`),
+        h('p', { class: 'story-time' }, tm(a.out ? `출근 ${hm(a.in)} · 퇴근 ${hm(a.out)}` : `출근 ${hm(a.in)}`)),
       ),
     );
 

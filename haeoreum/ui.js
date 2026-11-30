@@ -36,6 +36,10 @@ const ICONS = {
   shake: '<rect x="8" y="3.5" width="8" height="17" rx="2.2"/><path d="M11 17.5h2M4.5 9v6M19.5 9v6M2 10.5v3M22 10.5v3"/>',
   image: '<rect x="3.5" y="5" width="17" height="14" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m4.5 17 4.8-4.5 3.4 3 2.6-2.3 4.2 3.8"/>',
 };
+function starSvg(size) {
+  return `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="currentColor" aria-hidden="true"><path d="M12 2.6l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17l-5.6 3 1.1-6.3-4.6-4.4 6.3-.9z"/></svg>`;
+}
+
 function icon(name, size) {
   return `<svg viewBox="0 0 24 24" width="${size || 24}" height="${size || 24}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
 }
@@ -98,7 +102,6 @@ function editProfile(mid) {
         has ? h('button', { class: 'link', onclick: () => { Store.setPhoto(mid, null); draw(); } }, '기본 이미지로')
             : h('p', { class: 'sheet-note' }, '동그라미를 눌러 사진을 넣어요')),
       h('label', { class: 'field' }, h('span', {}, '이름'), name),
-      h('p', { class: 'sheet-note' }, `손짓 모델의 클래스 이름은 '${m.label}' 그대로 둬도 돼요.`),
       h('button', { class: 'btn primary', onclick: () => {
         Store.setName(mid, name.value.trim());
         Sheet.close();
@@ -158,12 +161,10 @@ function toast(msg) {
   }, 2200);
 }
 
-function pickMember(title, current, onPick, note) {
-  const grid = h('div', { class: 'pick-grid' },
-    MEMBERS.map(m => h('button', {
-      class: 'pick' + (m.id === current ? ' on' : ''),
-      onclick: () => { Sheet.close(); onPick(m.id); },
-    }, avatar(m, 52), h('span', {}, m.name)))
-  );
-  Sheet.open(title, h('div', {}, note ? h('p', { class: 'sheet-note' }, note) : null, grid));
+function tm(text) {
+  const esc = String(text).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const html = esc
+    .replace(/(\d):(\d)/g, '$1<span class="tc">:</span>$2')
+    .replace(/\s*–\s*/g, '<span class="td">–</span>');
+  return h('span', { class: 'tm', html });
 }

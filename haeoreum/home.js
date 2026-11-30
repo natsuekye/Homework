@@ -18,7 +18,7 @@ const Home = (() => {
         h('p', { class: 'hero-num' }, present.length ? `${present.length}명 있어요` : '아무도 없어요'),
         h('p', { class: 'hero-sub' }, present.length
           ? present.map(x => x.m.name).join(', ')
-          : (closedInfo(today) ? `오늘은 ${closedInfo(today).label} 휴관일이에요` : '손 인사를 하면 여기에 얼굴이 떠요')),
+          : (closedInfo(today) ? `오늘은 ${closedInfo(today).label} 휴관일이에요` : '손 인사로 출퇴근을 기록해 보세요')),
       ),
       h('div', { class: 'hero-faces' },
         present.length
@@ -36,7 +36,7 @@ const Home = (() => {
         },
           avatar(m, 40, hasClip ? 'story' : (st.key === 'plan' ? 'plan' : null)),
           h('span', { class: 'face-name' }, m.name),
-          h('span', { class: 'chip chip-' + st.key, title: st.time ? `${st.label} ${st.time}` : st.label }, shortStatus(st)),
+          h('span', { class: 'chip chip-' + st.key, title: st.time ? `${st.label} ${st.time}` : st.label }, tm(shortStatus(st))),
         );
       })
     );
@@ -99,7 +99,7 @@ const Home = (() => {
         avatar(m, 76),
         h('div', { class: 'profile-main' },
           h('p', { class: 'profile-name' }, m.name, isMe ? h('span', { class: 'me-tag' }, '나') : null),
-          h('span', { class: 'chip chip-' + st.key }, st.time ? `${st.label} ${st.time}` : st.label),
+          h('span', { class: 'chip chip-' + st.key }, tm(st.time ? `${st.label} ${st.time}` : st.label)),
         ),
         editProfileBtn(mid),
       ),
@@ -112,7 +112,7 @@ const Home = (() => {
       isMe ? h('button', {
         class: 'btn ' + (offToday ? 'ghost' : 'soft'),
         onclick: () => {
-          if (offToday) { Store.removeSchedule(offToday.id); toast('못 와요 표시를 지웠어요'); }
+          if (offToday) { Store.removeSchedule(offToday.id); toast('못 와요 표시를 삭제했어요'); }
           else {
             Store.addSchedule({ member: mid, kind: 'off', date: today, start: '', end: '', weekly: false, memo: '' });
             toast('오늘 못 온다고 알렸어요');
@@ -129,17 +129,18 @@ const Home = (() => {
 
 const KIND = { work: '근무', off: '못 와요', etc: '기타' };
 function scheduleRow(s, compact) {
-  const m = memberById(s.member);
+  const etc = s.kind === 'etc';
+  const m = etc ? null : memberById(s.member);
   const time = s.kind === 'off' ? '하루 종일' : workTimeLabel(s.start, s.end);
   return h('div', { class: 'plan-row kind-' + s.kind },
-    compact ? null : avatar(m, 34),
+    compact ? null : (etc ? h('span', { class: 'etc-badge', html: starSvg(16) }) : avatar(m, 34)),
     h('div', { class: 'plan-main' },
       h('p', { class: 'plan-title' },
-        compact ? null : h('b', {}, m.name),
+        compact ? null : h('b', {}, etc ? (s.memo || '도서관 일정') : m.name),
         h('span', { class: 'kind' }, KIND[s.kind]),
         s.weekly ? h('span', { class: 'tag' }, '매주') : null,
       ),
-      h('p', { class: 'plan-sub' }, s.memo ? `${time} · ${s.memo}` : time),
+      h('p', { class: 'plan-sub' }, tm(s.memo && !etc ? `${time} · ${s.memo}` : time)),
     ),
   );
 }

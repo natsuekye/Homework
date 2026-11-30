@@ -36,6 +36,7 @@ const Store = (() => {
             if ('day' in t) { if (!('days' in t)) t.days = t.day === null ? null : [t.day]; delete t.day; }
           }));
           if (s.seedV !== SEED_VERSION) {
+            if ((s.seedV || 0) < 3) s.names = {};
             s.schedules = s.schedules.filter(x => !x.ex && !x.seed).concat(seedSchedules());
             s.seedV = SEED_VERSION;
           }
@@ -86,16 +87,40 @@ const Store = (() => {
 
     attendance(date) { return state.checkins[date || today()] || {}; },
     checkin(mid, ts) {
+      ts = this.snap(mid, ts, 'in');
       const d = today();
       state.checkins[d] = state.checkins[d] || {};
       state.checkins[d][mid] = { in: ts, out: null, clip: false };
       save();
+      return ts;
     },
     checkout(mid, ts) {
       const rec = (state.checkins[today()] || {})[mid];
-      if (!rec) return;
+      if (!rec) return ts;
+      ts = this.snap(mid, ts, 'out');
       rec.out = ts;
       save();
+      return ts;
+    },
+    checkinBlock(mid, ts) {
+      const day = new Date(ts);
+      const starts = this.schedulesOn(ymd(day)).filter(s => s.member === mid && s.kind === 'work' && s.start && s.end).map(s => s.start).sort();
+      if (!starts.length) return { reason: 'none' };
+      const [h, m] = starts[0].split(':').map(Number);
+      const t = new Date(day); t.setHours(h, m, 0, 0);
+      return ts < t.getTime() - CONFIG.SNAP_MIN * 60 * 1000 ? { reason: 'early', start: starts[0] } : null;
+    },
+    snap(mid, ts, which) {
+      const day = new Date(ts);
+      const works = this.schedulesOn(ymd(day)).filter(s => s.member === mid && s.kind === 'work' && s.start && s.end);
+      const at = t => { const [h, m] = t.split(':').map(Number); const x = new Date(day); x.setHours(h, m, 0, 0); return x.getTime(); };
+      const win = CONFIG.SNAP_MIN * 60 * 1000;
+      if (which === 'in') {
+        for (const s of works) { const t = at(s.start); if (ts < t && t - ts <= win) return t; }
+        return ts;
+      }
+      const passed = works.map(s => at(s.end)).filter(t => ts > t);
+      return passed.length ? Math.max(...passed) : ts;
     },
     setAttendance(mid, rec) {
       const d = today();
@@ -116,7 +141,7 @@ const Store = (() => {
         if (!s.weekly || closed) return false;
         const start = parseYmd(s.date);
         return d >= start && d.getDay() === start.getDay();
-      }).sort((a, b) => (a.start || '00:00').localeCompare(b.start || '00:00'));
+      }).sort((a, b) => ((b.kind === 'etc') - (a.kind === 'etc')) || (a.start || '00:00').localeCompare(b.start || '00:00'));
     },
     addSchedule(s) { state.schedules.push({ ...s, id: uid() }); save(); },
     updateSchedule(id, patch) {
@@ -168,6 +193,17 @@ const Store = (() => {
     uncheck(dateStr, slot, tid) {
       const c = (state.checks[dateStr] || {})[slot];
       if (c) { delete c[tid]; save(); }
+    },
+
+    resetMember(mid) {
+      Object.values(state.checkins).forEach(day => { delete day[mid]; });
+      Object.values(state.checks).forEach(day => ['am', 'pm'].forEach(k => {
+        const c = day[k] || {};
+        Object.keys(c).forEach(tid => { if (c[tid].by === mid) delete c[tid]; });
+      }));
+      state.schedules = state.schedules.filter(x => !(x.member === mid && !x.seed));
+      save();
+      Clips.removeMember(mid);
     },
 
     reset() {
@@ -234,6 +270,12 @@ const Clips = (() => {
       if (!keys) return;
       const old = keys.filter(k => !String(k).startsWith(today + '|'));
       if (old.length) await tx('readwrite', s => { old.forEach(k => s.delete(k)); });
+    },
+    async removeMember(mid) {
+      for (const k of [...mem.keys()]) if (k.endsWith('|' + mid)) mem.delete(k);
+      const keys = await tx('readonly', s => s.getAllKeys());
+      const mine = (keys || []).filter(k => String(k).endsWith('|' + mid));
+      if (mine.length) await tx('readwrite', s => { mine.forEach(k => s.delete(k)); });
     },
     async clear() {
       mem.clear();
