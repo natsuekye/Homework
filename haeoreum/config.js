@@ -18,6 +18,7 @@ const CONFIG = {
   SHAKE_COUNT: 2,
   SHAKE_WINDOW_MS: 800,
   SHAKE_FLIP: false,
+  SHAKE_DONE: 'forward',
 
   PM_FROM_HOUR: 13,
 };

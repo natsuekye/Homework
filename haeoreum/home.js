@@ -130,7 +130,7 @@ const Home = (() => {
 const KIND = { work: '근무', off: '못 와요', etc: '기타' };
 function scheduleRow(s, compact) {
   const m = memberById(s.member);
-  const time = s.kind === 'off' ? '하루 종일' : `${s.start}–${s.end}`;
+  const time = s.kind === 'off' ? '하루 종일' : workTimeLabel(s.start, s.end);
   return h('div', { class: 'plan-row kind-' + s.kind },
     compact ? null : avatar(m, 34),
     h('div', { class: 'plan-main' },
@@ -138,7 +138,6 @@ function scheduleRow(s, compact) {
         compact ? null : h('b', {}, m.name),
         h('span', { class: 'kind' }, KIND[s.kind]),
         s.weekly ? h('span', { class: 'tag' }, '매주') : null,
-        s.ex ? h('span', { class: 'tag ex' }, '예시') : null,
       ),
       h('p', { class: 'plan-sub' }, s.memo ? `${time} · ${s.memo}` : time),
     ),

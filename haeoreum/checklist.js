@@ -89,12 +89,13 @@ const Check = (() => {
           else toast('센서를 쓸 수 없어요. 설정에서 동작 및 방향 접근을 허용해 주세요');
         } }, h('span', { html: icon('shake', 18) }), '흔들어서 넘기기 켜기')
       : null;
+    const fwdDone = CONFIG.SHAKE_DONE !== 'back';
     const guide = h('div', { class: 'shake-guide' },
-      h('div', { class: 'sg-item no' }, h('span', { class: 'sg-arrow', html: icon('left', 18) }),
-        h('span', {}, h('b', {}, '왼쪽으로 흔들기'), h('br'), '보류 · 맨 뒤로')),
+      h('div', { class: 'sg-item no' }, h('span', { class: 'sg-arrow', html: icon(fwdDone ? 'down' : 'up', 18) }),
+        h('span', {}, h('b', {}, fwdDone ? '뒤로 흔들기' : '앞으로 흔들기'), h('br'), '보류 · 맨 뒤로')),
       h('div', { class: 'sg-item yes' },
-        h('span', {}, h('b', {}, '오른쪽으로 흔들기'), h('br'), '완료'),
-        h('span', { class: 'sg-arrow', html: icon('right', 18) })),
+        h('span', {}, h('b', {}, fwdDone ? '앞으로 흔들기' : '뒤로 흔들기'), h('br'), '완료'),
+        h('span', { class: 'sg-arrow', html: icon(fwdDone ? 'up' : 'down', 18) })),
     );
     const undo = history.length
       ? h('button', { class: 'link undo', onclick: undoLast }, '방금 것 되돌리기')
@@ -135,14 +136,14 @@ const Check = (() => {
   Shake.on(dir => {
     if (document.getElementById('view-check').hidden) return;
     if (Sheet.isOpen() || !document.getElementById('cam').hidden) return;
-    act(dir === 'right' ? 1 : -1);
+    act(dir === (CONFIG.SHAKE_DONE === 'back' ? 'back' : 'forward') ? 1 : -1);
   });
 
   window.addEventListener('keydown', e => {
     if (document.getElementById('view-check').hidden || Sheet.isOpen()) return;
     if (e.target.closest && e.target.closest('input, textarea, select')) return;
-    if (e.key === 'ArrowRight') act(1);
-    if (e.key === 'ArrowLeft') act(-1);
+    if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { e.preventDefault(); act(1); }
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { e.preventDefault(); act(-1); }
   });
 
   function undoLast() {

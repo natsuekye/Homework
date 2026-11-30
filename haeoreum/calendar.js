@@ -30,11 +30,11 @@ const Cal = (() => {
       const ds = ymd(new Date(y, mo, d));
       const list = visible(Store.schedulesOn(ds));
       const wd = (month.getDay() + d - 1) % 7;
-      const dots = list.slice(0, 4).map(s => {
+      const dots = list.slice(0, 8).map(s => {
         const m = memberById(s.member);
-        return h('i', { class: 'dot k-' + s.kind, style: `--c:${m.deep}` });
+        return h('i', { class: 'dot k-' + s.kind, style: `--c:${m.dot}` });
       });
-      if (list.length > 4) dots.push(h('b', { class: 'more' }, '+' + (list.length - 4)));
+      if (list.length > 8) dots.push(h('b', { class: 'more' }, '+' + (list.length - 8)));
       const closed = closedInfo(ds);
       cells.push(h('button', {
         class: 'cell' + (ds === today ? ' today' : '') + (ds === selected ? ' sel' : '') +
@@ -105,12 +105,21 @@ const Cal = (() => {
         onclick: () => { v.kind = k; drawKind(); },
       }, label)));
       timeRow.hidden = v.kind === 'off';
+      drawLunch();
     };
+    const lunchNote = h('p', { class: 'sheet-note' });
+    let start = null, end = null;
+    function drawLunch() {
+      const on = start && v.kind !== 'off' && spansLunch(start.value, end.value);
+      lunchNote.textContent = on ? `점심시간(${LUNCH[0]}–${LUNCH[1]})을 빼고 ${workTimeLabel(start.value, end.value)}로 보여요` : '';
+      lunchNote.hidden = !on;
+    }
     drawKind();
 
     const date = h('input', { id: 'schDate', class: 'input', type: 'date', value: v.date });
-    const start = h('input', { id: 'schStart', class: 'input', type: 'time', value: v.start || '10:00' });
-    const end = h('input', { id: 'schEnd', class: 'input', type: 'time', value: v.end || '13:00' });
+    start = h('input', { id: 'schStart', class: 'input', type: 'time', value: v.start || '10:00', oninput: drawLunch });
+    end = h('input', { id: 'schEnd', class: 'input', type: 'time', value: v.end || '13:00', oninput: drawLunch });
+    drawLunch();
     timeRow.append(h('label', { class: 'field' }, h('span', {}, '시작'), start),
                    h('label', { class: 'field' }, h('span', {}, '끝'), end));
     const weekly = h('input', { id: 'schWeekly', type: 'checkbox', checked: !!v.weekly });
@@ -144,7 +153,7 @@ const Cal = (() => {
       h('p', { class: 'field-label' }, '누구'), who,
       h('p', { class: 'field-label' }, '종류'), kindSeg,
       h('label', { class: 'field' }, h('span', {}, '날짜'), date),
-      timeRow,
+      timeRow, lunchNote,
       h('label', { class: 'switch' }, weekly, h('span', { class: 'switch-ui' }), h('span', {}, '매주 같은 요일에 반복')),
       memo,
       (s && s.weekly) ? h('p', { class: 'sheet-note' }, '매주 반복 일정은 고치면 모든 주가 함께 바뀌어요.') : null,

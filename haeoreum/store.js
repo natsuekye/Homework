@@ -8,7 +8,8 @@ const Store = (() => {
       v: 1,
       me: null,
       checkins: {},
-      schedules: seedSchedules(new Date()),
+      schedules: seedSchedules(),
+      seedV: SEED_VERSION,
       checks: {},
       tasks: JSON.parse(JSON.stringify(TASKS_DEFAULT)),
       photos: {},
@@ -34,7 +35,10 @@ const Store = (() => {
           ['am', 'pm'].forEach(k => (s.tasks[k] || []).forEach(t => {
             if ('day' in t) { if (!('days' in t)) t.days = t.day === null ? null : [t.day]; delete t.day; }
           }));
-          s.schedules = s.schedules.filter(x => !(x.ex && closedInfo(x.date)));
+          if (s.seedV !== SEED_VERSION) {
+            s.schedules = s.schedules.filter(x => !x.ex && !x.seed).concat(seedSchedules());
+            s.seedV = SEED_VERSION;
+          }
           return s;
         }
       }
@@ -117,7 +121,7 @@ const Store = (() => {
     addSchedule(s) { state.schedules.push({ ...s, id: uid() }); save(); },
     updateSchedule(id, patch) {
       const s = state.schedules.find(x => x.id === id);
-      if (s) { Object.assign(s, patch, { ex: false }); save(); }
+      if (s) { Object.assign(s, patch); save(); }
     },
     removeSchedule(id) {
       state.schedules = state.schedules.filter(x => x.id !== id);

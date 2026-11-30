@@ -1,7 +1,7 @@
 const Shake = (() => {
   const subs = [];
   let listening = false;
-  let lastX = null;
+  let lastZ = null;
   let peaks = [];
   let firstDir = 0;
   let coolUntil = 0;
@@ -45,10 +45,10 @@ const Shake = (() => {
     }
 
     let x = null;
-    if (has(a)) x = a.x;
+    if (has(a)) x = -(a.z || 0);
     else if (has(g)) {
-      if (lastX !== null) x = g.x - lastX;
-      lastX = g.x;
+      if (lastZ !== null) x = -((g.z || 0) - lastZ);
+      lastZ = g.z || 0;
     }
     if (x === null) return;
     x *= sign * (CONFIG.SHAKE_FLIP ? -1 : 1);
@@ -62,7 +62,7 @@ const Shake = (() => {
     if (peaks.length >= CONFIG.SHAKE_COUNT) {
       peaks = [];
       coolUntil = now + 1200;
-      const dir = firstDir > 0 ? 'right' : 'left';
+      const dir = firstDir > 0 ? 'forward' : 'back';
       subs.forEach(fn => fn(dir));
     }
   }

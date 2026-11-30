@@ -1,11 +1,12 @@
 const MEMBERS = [
-  { id: 'director',  name: '관장',   mono: '관', color: '#DDEFE4', deep: '#2E7D55', aka: ['관장님'] },
-  { id: 'librarian', name: '사서',   mono: '사', color: '#FBE0EB', deep: '#C2477F', aka: ['사서 선생님', '사서님'] },
-  { id: 's1',        name: '학생 1',      mono: '1',  color: '#E6E4FA', deep: '#5F57C2' },
-  { id: 's2',        name: '학생 2',      mono: '2',  color: '#D8F1EA', deep: '#23826E' },
-  { id: 's3',        name: '학생 3',      mono: '3',  color: '#FCE7DA', deep: '#B9662F' },
-  { id: 's4',        name: '학생 4',      mono: '4',  color: '#E1EBFB', deep: '#4170BE' },
-  { id: 's5',        name: '학생 5',      mono: '5',  color: '#F1F0D4', deep: '#7D782A' },
+  { id: 'director',  name: '관장',   mono: '관', color: '#DDF1E6', deep: '#237A50', dot: '#2EA36B', aka: ['관장님'] },
+  { id: 'librarian', name: '사서',   mono: '사', color: '#FCE1EE', deep: '#B8407A', dot: '#E8579D', aka: ['사서 선생님', '사서님'] },
+  { id: 's1',        name: '학생 1', mono: '1',  color: '#E8E4FB', deep: '#5A4CC0', dot: '#7B68E0' },
+  { id: 's2',        name: '학생 2', mono: '2',  color: '#DDEAFB', deep: '#2F68BF', dot: '#3D86EB' },
+  { id: 's3',        name: '학생 3', mono: '3',  color: '#FDE5D4', deep: '#B4561A', dot: '#F07A2A' },
+  { id: 's4',        name: '학생 4', mono: '4',  color: '#FAEFC8', deep: '#86680A', dot: '#E0AE16' },
+  { id: 's5',        name: '학생 5', mono: '5',  color: '#D6F0F2', deep: '#16808A', dot: '#1FB0BD' },
+  { id: 's6',        name: '학생 6', mono: '6',  color: '#ECF4D4', deep: '#587612', dot: '#8DBA2A' },
 ];
 
 MEMBERS.forEach(m => { m.label = m.name; m.custom = false; });
@@ -45,29 +46,34 @@ const TASKS_DEFAULT = {
   ],
 };
 
-function seedSchedules(today) {
-  const y = today.getFullYear(), mo = today.getMonth();
+const SEED_VERSION = 2;
+const SEMESTER_START = '2026-09-01';
+const SEED_ROWS = [
+  ...[1, 2, 3, 4, 5].map(wd => ['director', wd, '09:00', '18:00']),
+  ['librarian', 1, '09:00', '18:00'], ['librarian', 5, '09:00', '18:00'],
+  ['s1', 1, '09:00', '13:00'], ['s1', 3, '14:00', '18:00'], ['s1', 4, '09:00', '13:00'], ['s1', 5, '14:30', '18:00'],
+  ['s2', 1, '15:30', '18:00'], ['s2', 2, '15:30', '18:00'], ['s2', 3, '15:30', '18:00'], ['s2', 4, '15:30', '18:00'], ['s2', 5, '09:00', '18:00'],
+  ['s3', 1, '12:00', '18:00'], ['s3', 3, '15:00', '18:00'], ['s3', 4, '14:00', '18:00'], ['s3', 5, '09:00', '13:00'],
+  ['s4', 1, '14:00', '18:00'], ['s4', 4, '09:00', '13:00'], ['s4', 5, '09:00', '18:00'],
+  ['s5', 2, '09:00', '17:00'], ['s5', 3, '09:00', '17:00'], ['s5', 4, '10:00', '17:00'],
+  ['s6', 1, '09:00', '11:30'], ['s6', 2, '09:00', '16:00'], ['s6', 3, '09:00', '12:30'],
+];
+function seedSchedules() {
   const firstOf = wd => {
-    const d = new Date(y, mo, 1);
+    const d = parseYmd(SEMESTER_START);
     while (d.getDay() !== wd) d.setDate(d.getDate() + 1);
     return d;
   };
-  const rows = [
-    ['s1', 1, '10:00', '13:00'], ['s1', 3, '10:00', '13:00'],
-    ['s2', 2, '13:00', '17:00'], ['s2', 4, '13:00', '17:00'],
-    ['s3', 1, '14:00', '18:00'], ['s3', 5, '14:00', '18:00'],
-    ['s4', 3, '14:00', '18:00'], ['s4', 4, '14:00', '18:00'],
-    ['s5', 2, '10:00', '13:00'], ['s5', 4, '10:00', '13:00'],
-  ];
-  const list = rows.map(([member, wd, start, end], i) => ({
-    id: 'ex' + i, member, kind: 'work', date: ymd(firstOf(wd)),
-    start, end, weekly: true, memo: '', ex: true,
+  return SEED_ROWS.map(([member, wd, start, end], i) => ({
+    id: 'seed' + i, member, kind: 'work', date: ymd(firstOf(wd)),
+    start, end, weekly: true, memo: '', seed: SEED_VERSION,
   }));
-  const meet = new Date(y, mo, 27);
-  while (closedInfo(ymd(meet))) meet.setDate(meet.getDate() - 1);
-  list.push({ id: 'ex20', member: 'librarian', kind: 'etc', date: ymd(meet),
-    start: '15:00', end: '16:00', weekly: false, memo: '도서 구입 회의', ex: true });
-  return list;
+}
+
+const LUNCH = ['13:00', '14:00'];
+function spansLunch(start, end) { return !!start && !!end && start < LUNCH[0] && end > LUNCH[1]; }
+function workTimeLabel(start, end) {
+  return spansLunch(start, end) ? `${start}–${LUNCH[0]} · ${LUNCH[1]}–${end}` : `${start}–${end}`;
 }
 
 const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0];
