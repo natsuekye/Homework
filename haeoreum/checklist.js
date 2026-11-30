@@ -163,10 +163,9 @@ const Check = (() => {
     const other = slot === 'am' ? 'pm' : 'am';
     return h('div', { class: 'done' },
       h('div', { class: 'done-badge', html: icon('check', 40) }),
-      h('p', { class: 'done-title' }, tasks.length ? `${SLOT_NAME[slot]} 할 일 끝!` : '오늘은 할 일이 없어요'),
-      h('p', { class: 'done-sub' }, '누가 무엇을 했는지 남겨 둘게요'),
+      h('p', { class: 'done-title' }, tasks.length ? `${SLOT_NAME[slot]} 할 일 완료!` : '오늘은 할 일이 없어요'),
       h('div', { class: 'card done-list' }, tasks.map(t => doneRow(t, checks[t.id]))),
-      h('button', { class: 'btn soft', onclick: () => setSlot(other) }, `${SLOT_NAME[other]} 할 일 보기`),
+      h('button', { class: 'btn soft', onclick: () => setSlot(other) }, `${SLOT_NAME[other]} 할 일 확인`),
     );
   }
 
@@ -220,7 +219,7 @@ const Check = (() => {
       h('span', { class: 'lrow-title' }, '할 일 추가')));
 
     return h('div', { class: 'stack' }, list,
-      h('p', { class: 'list-hint' }, '줄을 꾹 누른 채 끌면 순서가 바뀌어요. 카드도 이 순서대로 나와요.'));
+      h('p', { class: 'list-hint' }, '목록을 꾹 누른 채 이동하면 순서가 바뀌어요'));
   }
 
   function focusForm() {

@@ -119,7 +119,7 @@ const Cal = (() => {
     let start = null, end = null;
     function drawLunch() {
       const on = start && v.kind !== 'off' && spansLunch(start.value, end.value);
-      lunchNote.replaceChildren(on ? tm(`점심시간(${LUNCH[0]}–${LUNCH[1]})을 빼고 ${workTimeLabel(start.value, end.value)}로 보여요`) : '');
+      lunchNote.replaceChildren(on ? tm(`점심시간(${LUNCH[0]}–${LUNCH[1]})을 제외하고 ${workTimeLabel(start.value, end.value)}로 보여요`) : '');
       lunchNote.hidden = !on;
     }
     drawKind();
@@ -129,7 +129,7 @@ const Cal = (() => {
     end = h('input', { id: 'schEnd', class: 'input', type: 'time', value: v.end || '13:00', oninput: drawLunch });
     drawLunch();
     timeRow.append(h('label', { class: 'field' }, h('span', {}, '시작'), start),
-                   h('label', { class: 'field' }, h('span', {}, '끝'), end));
+                   h('label', { class: 'field' }, h('span', {}, '종료'), end));
     const weekly = h('input', { id: 'schWeekly', type: 'checkbox', checked: !!v.weekly });
     const err = h('p', { class: 'err' });
 
@@ -145,7 +145,7 @@ const Cal = (() => {
         return;
       }
       if (data.kind !== 'off' && !(data.start < data.end)) {
-        err.textContent = '끝나는 시간이 시작보다 늦어야 해요';
+        err.textContent = '종료 시간이 시작 시간보다 늦어야 해요';
         return;
       }
       if (isNew) Store.addSchedule(data); else Store.updateSchedule(s.id, data);
@@ -168,7 +168,7 @@ const Cal = (() => {
       timeRow, lunchNote,
       h('label', { class: 'switch' }, weekly, h('span', { class: 'switch-ui' }), h('span', {}, '매주 같은 요일에 반복')),
       memo,
-      (s && s.weekly) ? h('p', { class: 'sheet-note' }, '매주 반복 일정은 고치면 모든 주가 함께 바뀌어요.') : null,
+      (s && s.weekly) ? h('p', { class: 'sheet-note' }, '매주 반복 일정은 고치면 모든 주가 함께 바뀌어요') : null,
       err, save, del,
     ));
   }

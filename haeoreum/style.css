@@ -98,7 +98,7 @@ h1, h2, p { margin: 0; }
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
   background: none; border-radius: 0;
   padding: 46px 20px 20px;
-  margin-top: -8px;
+  margin-top: -10px;
 }
 .hero-book { position: absolute; inset: 0; z-index: -1; display: block; }
 .hero-book svg { display: block; width: 100%; height: 100%; overflow: visible; }
@@ -143,9 +143,14 @@ h1, h2, p { margin: 0; }
 
 .todo-row {
   width: 100%; display: grid; grid-template-columns: 36px 1fr 40px; align-items: center; gap: 12px;
-  padding: 7px 0;
+  padding: 5px 0;
 }
 .todo-row:last-child, #homeBody .card .plan-list > .plan-row:last-child { padding-bottom: 0; }
+#calDay .card.plan-list { padding-top: 0; padding-bottom: 0; }
+#calDay .card.plan-list .plan-row { padding-top: 14px; padding-bottom: 14px; }
+#homeBody .card .plan-list > .plan-row { padding-top: 14px; padding-bottom: 14px; }
+#homeBody .card .plan-list > .plan-row:first-child { padding-top: 10px; }
+#homeBody .card .plan-list > .plan-row:last-child { padding-bottom: 0; }
 .todo-label { font-size: 14px; font-weight: 600; text-align: left; }
 .todo-num { font-size: 13px; font-weight: 600; color: var(--ink2); text-align: right; font-variant-numeric: tabular-nums; }
 .mini-bar { height: 6px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
@@ -157,7 +162,7 @@ h1, h2, p { margin: 0; }
 .plan-main { min-width: 0; flex: 1; }
 .plan-title { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 14px; }
 .plan-title b { font-weight: 600; }
-.plan-sub { font-size: 13px; color: var(--ink2); font-variant-numeric: tabular-nums; }
+.plan-sub { font-size: 13px; color: var(--ink2); font-variant-numeric: tabular-nums; margin-top: 3px; }
 .kind { font-size: 12px; font-weight: 600; color: var(--green-ink); }
 .kind-off .kind { color: var(--pink-ink); }
 .kind-etc .kind { color: var(--pink-ink); }
@@ -228,13 +233,13 @@ h1, h2, p { margin: 0; }
 .seg button.on { background: var(--bg); color: var(--ink); box-shadow: 0 1px 3px rgba(28, 26, 33, .08); }
 .seg.small button { font-size: 13.5px; padding: 8px 4px; }
 
-.progress { position: relative; height: 6px; border-radius: 999px; background: var(--surface-2); margin-top: 8px; }
+.progress { position: relative; height: 6px; border-radius: 999px; background: var(--surface-2); margin-top: 12px; }
 .progress-fill {
   height: 100%; width: 0; border-radius: 999px; background: var(--green);
   transition: width .45s cubic-bezier(.3, 1.2, .5, 1);
 }
 .progress-num {
-  position: absolute; right: 0; bottom: 12px;
+  position: absolute; right: 3px; bottom: 12px;
   font-size: 12px; font-weight: 600; color: var(--ink2); font-variant-numeric: tabular-nums;
 }
 
@@ -638,7 +643,7 @@ select.input { background-image: linear-gradient(45deg, transparent 50%, var(--i
   display: grid; place-items: center; background: var(--surface); color: var(--ink2);
 }
 .edit-fab:active { background: var(--surface-2); }
-.pe-top { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 4px 0 8px; }
+.pe-top { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 4px 0 0; }
 .pe-pic { position: relative; border-radius: 50%; }
 .pe-cam {
   position: absolute; right: -2px; bottom: -2px; width: 32px; height: 32px; border-radius: 50%;
@@ -647,6 +652,7 @@ select.input { background-image: linear-gradient(45deg, transparent 50%, var(--i
 .profile-name { font-size: 19px; font-weight: 700; letter-spacing: -0.035em; display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
 .me-tag { font-size: 10.5px; font-weight: 700; padding: 3px 6px; border-radius: 5px; background: var(--pink); color: #fff; letter-spacing: 0; }
 .profile .plan-list { background: var(--surface); border-radius: 16px; padding: 4px 14px; }
+.profile > .empty { padding-left: 5px; }
 
 .toast {
   position: fixed; left: 50%; bottom: calc(var(--tab-h) + var(--safe-b) + 18px); z-index: 80;

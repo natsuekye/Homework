@@ -93,6 +93,7 @@ const Home = (() => {
     const mine = Store.schedulesOn(today).filter(s => s.member === mid);
     const offToday = mine.find(s => s.kind === 'off' && s.date === today && !s.weekly);
     const isMe = Store.me() === mid;
+    const worksToday = mine.some(s => s.kind === 'work');
 
     const box = h('div', { class: 'profile' },
       h('div', { class: 'profile-top' },
@@ -106,10 +107,7 @@ const Home = (() => {
       mine.length
         ? h('div', { class: 'plan-list' }, mine.map(s => scheduleRow(s, true)))
         : h('p', { class: 'empty' }, '오늘 일정이 없어요'),
-      h('p', { class: 'sheet-note' }, st.key === 'in' || st.key === 'out'
-        ? '오늘 인사 영상이 아직 저장되지 않았어요.'
-        : '손 인사로 출근하면 그날의 인사 영상이 여기에 남아요.'),
-      isMe ? h('button', {
+      isMe && (worksToday || offToday) ? h('button', {
         class: 'btn ' + (offToday ? 'ghost' : 'soft'),
         onclick: () => {
           if (offToday) { Store.removeSchedule(offToday.id); toast('못 와요 표시를 삭제했어요'); }
@@ -119,7 +117,7 @@ const Home = (() => {
           }
           Sheet.close();
         },
-      }, offToday ? '못 와요 취소하기' : '오늘 못 가요') : null,
+      }, offToday ? '못 와요 취소' : '오늘 못 가요') : null,
     );
     Sheet.open('', box);
   }

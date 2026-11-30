@@ -16,6 +16,8 @@ const CONFIG = {
 
   SNAP_MIN: 30,
 
+  TEST_MODE: false,
+
   SHAKE_THRESHOLD: 13,
   SHAKE_COUNT: 2,
   SHAKE_WINDOW_MS: 800,

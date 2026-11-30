@@ -57,7 +57,7 @@ const Cam = (() => {
         audio: false,
       });
     } catch (e) {
-      msg.textContent = '카메라를 쓸 수 없어요. 브라우저 설정에서 카메라를 허용해 주세요.';
+      msg.textContent = '카메라를 쓸 수 없어요. 브라우저 설정에서 카메라를 허용해 주세요';
       return;
     }
     if (phase === 'off') { stopStream(); return; }
@@ -66,9 +66,11 @@ const Cam = (() => {
 
     ensureModel().then(() => {
       if (phase === 'off') return;
-      testBox.hidden = modelState !== 'none';
+      const noModel = modelState === 'none';
+      testBox.hidden = !(noModel && CONFIG.TEST_MODE);
       if (modelState === 'ready') { smooth = {}; classifier.classifyStart(feed, 10, onResults); }
-      msg.hidden = true;
+      if (noModel && !CONFIG.TEST_MODE) { msg.textContent = '손짓 모델을 불러오지 못했어요'; msg.hidden = false; }
+      else msg.hidden = true;
     });
     msg.textContent = modelState === 'ready' ? '' : '손짓 모델을 불러오는 중이에요';
     cancelAnimationFrame(raf);
@@ -122,7 +124,7 @@ const Cam = (() => {
         try { await classifier.classify(feed); } catch (e) {}
         modelState = 'ready';
       } catch (e) {
-        console.warn('[손인사] 모델 없이 시험 모드로 시작해요:', e.message);
+        console.warn('[손인사] 손짓 모델을 불러오지 못했어요:', e.message);
         modelState = 'none';
       }
     })();

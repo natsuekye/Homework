@@ -99,8 +99,7 @@ function editProfile(mid) {
     box.replaceChildren(
       h('div', { class: 'pe-top' },
         pic,
-        has ? h('button', { class: 'link', onclick: () => { Store.setPhoto(mid, null); draw(); } }, '기본 이미지로')
-            : h('p', { class: 'sheet-note' }, '동그라미를 눌러 사진을 넣어요')),
+        has ? h('button', { class: 'link', onclick: () => { Store.setPhoto(mid, null); draw(); } }, '기본 이미지로') : null),
       h('label', { class: 'field' }, h('span', {}, '이름'), name),
       h('button', { class: 'btn primary', onclick: () => {
         Store.setName(mid, name.value.trim());
