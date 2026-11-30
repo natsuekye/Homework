@@ -174,7 +174,7 @@ const Check = (() => {
     return h('div', { class: 'drow' },
       m ? avatar(m, 26) : h('span', { class: 'drow-dot' }),
       h('span', { class: 'drow-title' }, t.title),
-      h('span', { class: 'drow-by' }, tm(c ? (m ? `${m.name} ${hm(c.at)}` : hm(c.at)) : '안 함')),
+      h('span', { class: 'drow-by' }, tm(c ? (m ? `${m.name} · ${hm(c.at)}` : hm(c.at)) : '안 함')),
     );
   }
 
@@ -204,7 +204,7 @@ const Check = (() => {
           onkeydown: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } } },
           h('span', { class: 'lrow-title' }, t.title),
           sub ? h('span', { class: 'lrow-by' }, tm(sub)) : null),
-        h('button', { class: 'icon-mini', 'aria-label': t.title + ' 고치기', html: icon('pencil', 17),
+        h('button', { class: 'icon-mini', 'aria-label': t.title + ' 수정', html: icon('pencil', 17),
           onclick: () => { editing = t.id; render(); focusForm(); } }),
         h('button', { class: 'icon-mini del', 'aria-label': t.title + ' 삭제', html: icon('x', 17),
           onclick: () => { Store.removeTask(slot, t.id); toast('할 일을 삭제했어요'); } }),
@@ -257,7 +257,7 @@ const Check = (() => {
       editing = null;
       const later = data.days && !data.days.includes(parseYmd(Store.today()).getDay())
         ? `. ${data.days.map(d => WEEK_KO[d] + '요일').join('·')}에 보여요` : '';
-      if (t) { Store.updateTask(slot, t.id, data); toast('할 일을 고쳤어요' + later); }
+      if (t) { Store.updateTask(slot, t.id, data); toast('할 일을 수정했어요' + later); }
       else { Store.addTask(slot, data); toast('할 일을 추가했어요' + later); }
     };
     title.addEventListener('keydown', e => { if (e.key === 'Enter') save(); });

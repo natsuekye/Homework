@@ -119,7 +119,7 @@ const Cal = (() => {
     let start = null, end = null;
     function drawLunch() {
       const on = start && v.kind !== 'off' && spansLunch(start.value, end.value);
-      lunchNote.replaceChildren(on ? tm(`점심시간(${LUNCH[0]}–${LUNCH[1]})을 제외하고 ${workTimeLabel(start.value, end.value)}로 보여요`) : '');
+      lunchNote.replaceChildren(on ? tm(`점심시간(${LUNCH[0]}–${LUNCH[1]})을 제외하고 표시해요`) : '');
       lunchNote.hidden = !on;
     }
     drawKind();
@@ -152,7 +152,7 @@ const Cal = (() => {
       selected = data.date;
       month = firstOfMonth(parseYmd(data.date));
       Sheet.close();
-      toast(isNew ? '일정을 적었어요' : '일정을 고쳤어요');
+      toast(isNew ? '일정을 적었어요' : '일정을 수정했어요');
     } }, '저장');
 
     const del = isNew ? null : h('button', { class: 'btn danger-ghost', onclick: () => {
@@ -168,7 +168,7 @@ const Cal = (() => {
       timeRow, lunchNote,
       h('label', { class: 'switch' }, weekly, h('span', { class: 'switch-ui' }), h('span', {}, '매주 같은 요일에 반복')),
       memo,
-      (s && s.weekly) ? h('p', { class: 'sheet-note' }, '매주 반복 일정은 고치면 모든 주가 함께 바뀌어요') : null,
+      (s && s.weekly) ? h('p', { class: 'sheet-note' }, '매주 반복 일정은 수정하면 모든 주가 함께 바뀌어요') : null,
       err, save, del,
     ));
   }
