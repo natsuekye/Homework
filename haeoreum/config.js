@@ -1,5 +1,5 @@
 const CONFIG = {
-  MODEL_URL: 'https://teachablemachine.withgoogle.com/models/ia_c2aAYM/',
+  MODEL_URL: 'https://teachablemachine.withgoogle.com/models/IAaV7O8bq/',
 
   ML5_URL: 'https://unpkg.com/ml5@1.3.1/dist/ml5.min.js',
 
