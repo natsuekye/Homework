@@ -340,14 +340,14 @@ h1, h2, p { margin: 0; }
 }
 .undo { color: var(--ink2); font-weight: 600; padding: 4px; text-decoration: underline; text-underline-offset: 3px; }
 
-.done { display: flex; flex-direction: column; align-items: center; gap: 8px; padding-top: 16px; text-align: center; }
+.done { display: flex; flex-direction: column; align-items: center; gap: 8px; padding-top: 4px; text-align: center; }
 .done-badge {
   width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center;
   background: var(--green); color: #fff;
   animation: pop .45s cubic-bezier(.3, 1.5, .5, 1);
 }
 @keyframes pop { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-.done-title { font-size: 22px; font-weight: 700; letter-spacing: -0.035em; margin-top: 10px; }
+.done-title { font-size: 22px; font-weight: 700; letter-spacing: -0.035em; margin-top: 2px; margin-bottom: 6px; }
 .done-sub { font-size: 13.5px; color: var(--ink2); margin-bottom: 8px; }
 .done-list { width: 100%; text-align: left; padding: 4px 16px; }
 .done .btn { margin-top: 8px; }

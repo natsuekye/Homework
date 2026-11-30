@@ -12,6 +12,7 @@ const Store = (() => {
       seedV: SEED_VERSION,
       checks: {},
       tasks: JSON.parse(JSON.stringify(TASKS_DEFAULT)),
+      tasksV: TASKS_VERSION,
       photos: {},
       names: {},
     };
@@ -35,6 +36,14 @@ const Store = (() => {
           ['am', 'pm'].forEach(k => (s.tasks[k] || []).forEach(t => {
             if ('day' in t) { if (!('days' in t)) t.days = t.day === null ? null : [t.day]; delete t.day; }
           }));
+          if (s.tasksV !== TASKS_VERSION) {
+            const fresh = JSON.parse(JSON.stringify(TASKS_DEFAULT));
+            ['am', 'pm'].forEach(k => {
+              const mine = (s.tasks[k] || []).filter(t => !OLD_DEFAULT_TASK_IDS.includes(t.id) && !fresh[k].some(f => f.id === t.id));
+              s.tasks[k] = fresh[k].concat(mine);
+            });
+            s.tasksV = TASKS_VERSION;
+          }
           if (s.seedV !== SEED_VERSION) {
             if ((s.seedV || 0) < 3) s.names = {};
             s.schedules = s.schedules.filter(x => !x.ex && !x.seed).concat(seedSchedules());
