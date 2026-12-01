@@ -4,6 +4,7 @@ const Shake = (() => {
   let lastZ = null;
   let peaks = [];
   let firstDir = 0;
+  let smooth = 0;
   let coolUntil = 0;
 
   const grav = { x: 0, y: 0, z: 0 };
@@ -53,15 +54,21 @@ const Shake = (() => {
     if (x === null) return;
     x *= sign * (CONFIG.SHAKE_FLIP ? -1 : 1);
 
+    smooth = smooth * 0.5 + x * 0.5;
+    x = smooth;
+
     const now = performance.now();
     if (now < coolUntil || Math.abs(x) < CONFIG.SHAKE_THRESHOLD) return;
-    if (peaks.length && now - peaks[peaks.length - 1] < 90) return;
-    peaks = peaks.filter(t => now - t < CONFIG.SHAKE_WINDOW_MS);
-    if (!peaks.length) firstDir = x > 0 ? 1 : -1;
-    peaks.push(now);
+    const d = x > 0 ? 1 : -1;
+    peaks = peaks.filter(p => now - p.t < CONFIG.SHAKE_WINDOW_MS);
+    const last = peaks[peaks.length - 1];
+    if (last && (last.d === d || now - last.t < 60)) return;
+    if (!peaks.length) firstDir = d;
+    peaks.push({ t: now, d });
     if (peaks.length >= CONFIG.SHAKE_COUNT) {
       peaks = [];
-      coolUntil = now + 1200;
+      smooth = 0;
+      coolUntil = now + 1000;
       const dir = firstDir > 0 ? 'forward' : 'back';
       subs.forEach(fn => fn(dir));
     }
