@@ -16,9 +16,9 @@ const CONFIG = {
 
   TEST_MODE: false,
 
-  SHAKE_THRESHOLD: 6,
+  SHAKE_THRESHOLD: 8,
   SHAKE_COUNT: 2,
-  SHAKE_WINDOW_MS: 900,
+  SHAKE_WINDOW_MS: 800,
   SHAKE_FLIP: false,
   SHAKE_DONE: 'forward',
 

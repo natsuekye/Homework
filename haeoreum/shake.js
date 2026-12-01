@@ -4,7 +4,6 @@ const Shake = (() => {
   let lastZ = null;
   let peaks = [];
   let firstDir = 0;
-  let smooth = 0;
   let coolUntil = 0;
 
   const grav = { x: 0, y: 0, z: 0 };
@@ -54,24 +53,43 @@ const Shake = (() => {
     if (x === null) return;
     x *= sign * (CONFIG.SHAKE_FLIP ? -1 : 1);
 
-    smooth = smooth * 0.5 + x * 0.5;
-    x = smooth;
-
     const now = performance.now();
+    if (debug) meter(x, now);
     if (now < coolUntil || Math.abs(x) < CONFIG.SHAKE_THRESHOLD) return;
-    const d = x > 0 ? 1 : -1;
-    peaks = peaks.filter(p => now - p.t < CONFIG.SHAKE_WINDOW_MS);
-    const last = peaks[peaks.length - 1];
-    if (last && (last.d === d || now - last.t < 60)) return;
-    if (!peaks.length) firstDir = d;
-    peaks.push({ t: now, d });
+    if (peaks.length && now - peaks[peaks.length - 1] < 90) return;
+    peaks = peaks.filter(t => now - t < CONFIG.SHAKE_WINDOW_MS);
+    if (!peaks.length) firstDir = x > 0 ? 1 : -1;
+    peaks.push(now);
     if (peaks.length >= CONFIG.SHAKE_COUNT) {
       peaks = [];
-      smooth = 0;
       coolUntil = now + 1000;
       const dir = firstDir > 0 ? 'forward' : 'back';
+      if (debug) meterHit(dir);
       subs.forEach(fn => fn(dir));
     }
+  }
+
+  const debug = /shake/.test(location.hash + location.search);
+  let meterEl = null, peak = 0, peakAt = 0, cur = 0, lastHit = '', drawQueued = false;
+  function meter(x, now) {
+    cur = Math.abs(x);
+    if (cur > peak || now - peakAt > 1500) { peak = cur; peakAt = now; }
+    if (!drawQueued) { drawQueued = true; requestAnimationFrame(draw); }
+  }
+  function meterHit(dir) {
+    lastHit = dir === 'forward' ? '앞으로 인식' : '뒤로 인식';
+    setTimeout(() => { lastHit = ''; draw(); }, 1200);
+  }
+  function draw() {
+    drawQueued = false;
+    if (!meterEl) {
+      meterEl = document.createElement('div');
+      meterEl.style.cssText = 'position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:999;background:#fff;border:1px solid #E8E4EE;border-radius:14px;padding:8px 14px;font:600 13px/1.5 Pretendard,system-ui,sans-serif;color:#3A3542;box-shadow:0 4px 16px rgba(0,0,0,.08);text-align:center;pointer-events:none;white-space:nowrap';
+      document.body.appendChild(meterEl);
+    }
+    const th = CONFIG.SHAKE_THRESHOLD;
+    meterEl.textContent = `지금 ${cur.toFixed(1)} · 최고 ${peak.toFixed(1)} · 기준 ${th}` + (lastHit ? ` · ${lastHit}` : '');
+    meterEl.style.borderColor = lastHit ? '#F05A9D' : peak >= th ? '#9ED6B0' : '#E8E4EE';
   }
 
   if (supported() && !needsPermission()) start();
