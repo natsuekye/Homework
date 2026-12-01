@@ -12,8 +12,6 @@ const CONFIG = {
   MAX_CLIP_MS: 4000,
   CLIP_BPS: 600000,
 
-  REPEAT_GUARD_MS: 10 * 60 * 1000,
-
   SNAP_MIN: 30,
 
   TEST_MODE: false,

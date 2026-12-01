@@ -210,11 +210,6 @@ const Cam = (() => {
     const now = Date.now();
     Store.setMe(mid);
 
-    if (a && !a.out && now - a.in < CONFIG.REPEAT_GUARD_MS) {
-      stopRecording(true);
-      return showResult(m, `${m.name}님은 벌써 출근했어요`, `출근 ${hm(a.in)} · 퇴근 인사는 10분 뒤부터 받을게요`,
-        [['다시 등록', 'ghost', rescan], ['확인', 'primary', close]]);
-    }
     if (a && !a.out) {
       stopRecording(true);
       return showResult(m, `${m.name}님, 퇴근할까요?`, `출근 ${hm(a.in)}`, [

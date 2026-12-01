@@ -106,7 +106,7 @@ const Store = (() => {
     checkout(mid, ts) {
       const rec = (state.checkins[today()] || {})[mid];
       if (!rec) return ts;
-      ts = this.snap(mid, ts, 'out');
+      ts = Math.max(this.snap(mid, ts, 'out'), rec.in);
       rec.out = ts;
       save();
       return ts;
