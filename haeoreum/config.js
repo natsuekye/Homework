@@ -14,6 +14,9 @@ const CONFIG = {
 
   SNAP_MIN: 30,
 
+  SUPABASE_URL: 'https://borrmxphekcypcnzpoba.supabase.co',
+  SUPABASE_KEY: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJvcnJteHBoZWtjeXBjbnpwb2JhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2MTIzMzMsImV4cCI6MjExMjE4ODMzM30.16QRy3w0I55gKVwMoA_ivcy9oLWsvrlYLFBhjtK5hSA',
+
   TEST_MODE: false,
 
   SHAKE_THRESHOLD: 8,

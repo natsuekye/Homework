@@ -69,7 +69,7 @@ const Story = (() => {
     if (!clip) {
       video.hidden = true;
       empty.hidden = false;
-      empty.replaceChildren(avatar(m, 96), h('p', {}, '이 휴대폰에는 영상이 없어요'));
+      empty.replaceChildren(avatar(m, 96), h('p', {}, '영상을 불러오지 못했어요'));
       clipMs = 2200;
       const t0 = performance.now();
       tick(() => (performance.now() - t0) / clipMs, true);

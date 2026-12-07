@@ -268,8 +268,8 @@ const Cam = (() => {
     clipP.then(async clip => {
       if (token.cancelled) return;
       if (!clip) { note.textContent = '이 브라우저에서는 영상을 저장하지 못했어요'; return; }
-      await Clips.put(Store.today(), m.id, clip.blob, clip.type, clip.ms);
-      Store.markClip(m.id);
+      const cv = await Clips.put(Store.today(), m.id, clip.blob, clip.type, clip.ms);
+      Store.markClip(m.id, { ct: clip.type, ms: clip.ms, cv });
       note.textContent = '오늘의 인사가 스토리로 남았어요';
     });
   }
