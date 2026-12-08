@@ -237,20 +237,24 @@
       <p class="num">06</p>
       <h2>실사용 영상</h2>
       <p class="body">도서관에서 실제로 사용해 본 모습을 담았어요</p>
-      <p class="video-link" id="videoLink" hidden>영상 링크<br><a href="#"></a></p>
     </div>
-    <div class="video" id="videoBox">
-      <div class="video-empty">
-        <span class="video-ico" aria-hidden="true"></span>
-        <p>영상 준비 중이에요</p>
+    <div class="video-col">
+      <div class="video">
+        <video controls playsinline preload="metadata" poster="video/poster.jpg">
+          <source src="video/haeoreumi.mp4" type="video/mp4">
+        </video>
+        <a class="video-print" href="https://drive.google.com/file/d/1qGXSdIWSVy5NVwG9KsLHe_w9UnprU_1F/view?usp=sharing"><img src="video/poster.jpg" alt="해오르미 실사용 영상"><span class="video-play" aria-hidden="true"></span></a>
       </div>
+      <a class="drive-link" href="https://drive.google.com/file/d/1qGXSdIWSVy5NVwG9KsLHe_w9UnprU_1F/view?usp=sharing" target="_blank" rel="noopener">
+        <span class="drive-ico" aria-hidden="true"></span>
+        <span class="drive-text"><b>Google Drive에서 영상 보기</b><small>https://drive.google.com/file/d/1qGXSdIWSVy5NVwG9KsLHe_w9UnprU_1F/view?usp=sharing</small></span>
+      </a>
     </div>
   </div>
 </section>
 
 <script>
-const VIDEO_URL = '';
-const APP_URL = '../haeoreum/index.html';
+const APP_URL = 'https://natsuekye.github.io/Homework/haeoreum/index.html';
 
 (function () {
   if (APP_URL) {
@@ -261,35 +265,6 @@ const APP_URL = '../haeoreum/index.html';
     u.textContent = '웹앱 ' + a.href;
     u.hidden = false;
   }
-  if (VIDEO_URL) {
-    const box = document.getElementById('videoBox');
-    const link = document.getElementById('videoLink');
-    link.hidden = false;
-    link.querySelector('a').href = VIDEO_URL;
-    link.querySelector('a').textContent = VIDEO_URL;
-    const yt = VIDEO_URL.match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/);
-    const vm = VIDEO_URL.match(/vimeo\.com\/(\d+)/);
-    let src = '';
-    if (yt) src = 'https://www.youtube.com/embed/' + yt[1];
-    else if (vm) src = 'https://player.vimeo.com/video/' + vm[1];
-    box.replaceChildren();
-    box.classList.add('has-video');
-    if (src) {
-      const f = document.createElement('iframe');
-      f.src = src;
-      f.title = '해오르미 실사용 영상';
-      f.allow = 'accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen';
-      f.allowFullscreen = true;
-      box.appendChild(f);
-    } else {
-      const v = document.createElement('video');
-      v.src = VIDEO_URL;
-      v.controls = true;
-      v.playsInline = true;
-      box.appendChild(v);
-    }
-  }
-
   const pages = [...document.querySelectorAll('.page')];
   const nav = document.getElementById('dots');
   const btns = pages.map(p => {
